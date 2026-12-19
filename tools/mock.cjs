@@ -77,7 +77,8 @@ function makeMock(card,opts={}){
   g:{clear(){log.push(['gclear']);return this}},
   E:{toArrayBuffer:(x)=>x,memoryArea:()=>({}),reboot:()=>log.push(['reboot']),setFlags:()=>{},
    openFile(p,m){let s=readCard(p);if(s===null)throw new Error('File not found '+p);let pos=0;
-    return {read(n){if(pos>=s.length)return undefined;const r=s.slice(pos,pos+n);pos+=r.length;add('read',3+r.length*0.003);return r},skip(n){pos+=n},close(){}}}},
+    ctx.openFiles=(ctx.openFiles||0)+1;let shut=false;
+    return {read(n){if(shut)throw new Error('read after close');if(pos>=s.length)return undefined;const r=s.slice(pos,pos+n);pos+=r.length;add('read',3+r.length*0.003);return r},skip(n){pos+=n},seek(n){pos=n},close(){if(!shut){shut=true;ctx.openFiles--}}}}},
   Pip:{sleeping:false,
    on(e,f){(listeners[e]=listeners[e]||[]).push(f)},
    removeListener(e,f){const l=listeners[e]||[];const i=l.indexOf(f);if(i>=0)l.splice(i,1)},

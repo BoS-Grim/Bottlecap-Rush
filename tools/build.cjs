@@ -72,6 +72,7 @@ const BARS=Buffer.concat([bh,...bars]);
  if(process.env.SRLT){src=src.replace('/*LT0*/','global.SRLT=global.SRLT||[];global.SRLQ=getTime();');for(let k=1;k<5;k++)src=src.replace('/*LT'+k+'*/','SRLT.push("'+k+':"+((getTime()-SRLQ)*1000|0));');}
  if(process.env.SRTEST)src=src.replace('/*TF*/','if(global.SRF)return;');
  if(process.env.SRTEST)src=src.replace('Pip.remove=stop;','Pip.remove=stop;'+fs.readFileSync(path.join(here,'tools/hook.js'),'utf8'));
+ if(process.env.SRPROF)src=src.replace('Pip.remove=stop;','Pip.remove=stop;global.SRT=[];var _ra=readArt,_af=aFlush;readArt=function(l){var t=getTime();_ra(l);t=getTime()-t;if(t>.04)SRT.push("r"+l[0]+":"+(t*1000|0))};aFlush=function(){var t=getTime();_af();t=getTime()-t;if(t>.04)SRT.push("a:"+(t*1000|0))};');
  const res=await minify(src,{compress:{hoist_funs:true,passes:2,reduce_vars:true,unsafe:false,negate_iife:true,inline:false,reduce_funcs:false,collapse_vars:false},mangle:{toplevel:false},format:{semicolons:true}});
  let code=res.code;
  if(!code.startsWith('!function(){')||!code.endsWith('}();'))throw new Error('IIFE shape: '+code.slice(0,20)+' ... '+code.slice(-10));

@@ -50,7 +50,7 @@ tick(m,50);eq(D(m).state,'ready');
 S(m).begin(1);for(let i=0;i<3;i++){S(m).fail('OVERPOUR',1,68);tick(m,75)}
 eq(D(m).state,'lost');m.png(qa+'/lost.png');ok(m.written['USER/SODARELAY/HI.TXT']!==undefined||D(m).high===0,'high saved');
 tick(m,25);turn(m,1);tick(m,2);eq(D(m).menu,1);press(m);tick(m,3);ok(m.timers.length>0,'exit asks first');m.png(qa+'/quit.png');turn(m,1);tick(m,9);press(m);tick(m,5);
-eq(m.timers.length,0,'no timers after exit');eq(m.liveListeners(),0,'no listeners after exit');ok(m.log.some(l=>l[0]==='apps'),'back to apps');ok(m.ctx.SRD===undefined,'hooks gone');
+eq(m.timers.length,0,'no timers after exit');eq(m.liveListeners(),0,'no listeners after exit');ok(m.log.some(l=>l[0]==='apps'),'back to apps');ok(m.ctx.SRD===undefined,'hooks gone');eq(m.ctx.openFiles,0,'picture file closed after exit');
 
 // 5. Sleep at several moments
 for(const at of [1,40,120,400]){
