@@ -2,7 +2,7 @@
 // Loaded piecewise by USER/sodarelay.js. No nested function declarations; startup code after the last function.
 (function(){
 var DIR='USER/SODARELAY/';
-var W,LM=-1,AQ=[],turnAt=0,ACT=[0,1,2,3],FULL=0,CP,RA=[],DAN=[62,63,64,65,96,97],MI=0,MO=0,PS=0,PM=0,G,art,O,L,WL,WR,TWO={scale:2},PB=0,PV=0,snd=1,sndOK=0,aBusy=-1,aUntil=0,aPend=-1,entry=0,exitAsk=false,brokenEmpty=false,bars,barMirror=-1,timer,exitTimer,startTimer,closed=false,last=0,pressAt=-1,flickAt=-1,lockUntil=0;
+var LOWM=260,AF,W,LM=-1,AQ=[],turnAt=0,ACT=[0,1,2,3],FULL=0,CP,RA=[],DAN=[62,63,64,65,96,97],MI=0,MO=0,PS=0,PM=0,G,art,O,L,WL,WR,TWO={scale:2},PB=0,PV=0,snd=1,sndOK=0,aBusy=-1,aUntil=0,aPend=-1,entry=0,exitAsk=false,brokenEmpty=false,bars,barMirror=-1,timer,exitTimer,startTimer,closed=false,last=0,pressAt=-1,flickAt=-1,lockUntil=0;
 var state='title',prev='play',menu=0,level=1,life=3,score=0,extra=20000,high=0,savedHigh=0,clock=0;
 var row=1,mirror=false,customers=[],glasses=[],tips=[],todo=[],delay=0,hold=0,show=0,serial=0;
 var job=null,sendTime=0,run=0,runner=0,returning=false,catchTime=0,skip=0,prior=0,runPrev=0;
@@ -47,12 +47,12 @@ function loadArt(){
   h=f.read(n*4);L=new Uint16Array(n+1);L[0]=n*4+2;
   for(i=0;i<n;i++)L[i+1]=L[i]+(h.charCodeAt(i*2)|h.charCodeAt(i*2+1)<<8);
   O=new Int8Array(n*2);for(i=0;i<n*2;i++){p=h.charCodeAt(n*2+i);O[i]=p>127?p-256:p}
-  f.close();art=[];
+  AF=f;art=[];
  }catch(e){art=undefined}
  return !!art
 }
 function loadSet(b,v){
- var f,i,at=0,k;
+ var i,k;
  AQ=[];
  if(!b&&!v&&!PB&&LM===mirror&&RA.length){PV=PS=0;dropArt(mirror?[54,55,56,57,90,91,92]:[76,77,78,79,93,94,95]);dropArt(DAN);if(state!=='miss'&&state!=='lost'){PM=0;dropArt([4,29])}return}
  LM=mirror;/*LT0*/
@@ -67,22 +67,13 @@ function loadSet(b,v){
  for(i=L.length-1;i--;)if(!W[i])art[i]=undefined;/*LT1*/
  process.memory();/*LT2*/
  try{
-  f=E.openFile(DIR+'ART.BIN','r');
-  for(i=0;i<L.length-1;i++)if(W[i]&&!art[i]){
-   if(L[i]>at)f.skip(L[i]-at);
-   art[i]=f.read(L[i+1]-L[i]);at=L[i+1];
-  }
-  f.close();
+  for(i=0;i<L.length-1;i++)if(W[i]&&!art[i]){AF.seek(L[i]);art[i]=AF.read(L[i+1]-L[i])}
  }catch(e){}/*LT3*/
  W=undefined;MI=art[K.mini];MO=O[K.mini*2];CP=art[K.cap];RA=[];if(!b)ra(mirror?[K.gauge,25,48,K.gauge,345,48,K.gauge,3,119,K.gauge,369,119,K.gear,126,-6]:[K.rail,98,35,K.pendant,23,47,K.pendant,335,47,K.sign,94,-3]);
 }
 function readArt(l){
- var f,i,k,at=0;
- try{
-  f=E.openFile(DIR+'ART.BIN','r');
-  for(i=0;i<l.length;i++){k=l[i];if(!art[k]){if(L[k]>at)f.skip(L[k]-at);art[k]=f.read(L[k+1]-L[k]);at=L[k+1]}}
-  f.close();
- }catch(e){}
+ var i,k;
+ try{for(i=0;i<l.length;i++){k=l[i];if(!art[k]&&process.memory().free>LOWM){AF.seek(L[k]);art[k]=AF.read(L[k+1]-L[k])}}}catch(e){}
 }
 function dropArt(l){for(var i=0;i<l.length;i++)art[l[i]]=undefined}
 function ra(l){var i,k;for(i=0;i<l.length;i+=3){k=l[i];if(art[k]){RA.push(art[k]);RA.push(l[i+1]+O[k*2]);RA.push(l[i+2]+O[k*2+1])}}}
@@ -306,9 +297,11 @@ function fresh(title){
  state='ready';hold=1.3;lockUntil=getTime()+.35;
 }
 function fail(msg,r,x){
- if(state!=='play')return;
+ var i;if(state!=='play')return;
  cue(msg==='WALKOUT'?'WALKOUT':'SMASH');brokenEmpty=msg==='GLASS LOST';entry=0;
- life--;state='miss';hold=1.9;reason=msg;missAt=x;missRow=r;job=null;runner=0;PM=1;readArt([4,29]);
+ life--;state='miss';hold=1.9;reason=msg;missAt=x;missRow=r;job=null;runner=0;PM=1;
+ if(show>0){show=0;for(i=0;i<customers.length;i++)customers[i].cheer=false;PS=0;AQ=[];dropArt(DAN)}
+ readArt([4,29]);
 }
 function slide(r,empty,x){if(!empty)cue('SLIDE');glasses.push({r:r,empty:empty,x:x,px:x})}
 function takeTip(){
@@ -500,7 +493,7 @@ function advance(dt){
  }
 }
 function stop(keep){
- if(closed)return;closed=true;aSilence();
+ if(closed)return;closed=true;aSilence();if(AF)try{AF.close()}catch(e){}AF=undefined;
  if(timer)clearInterval(timer);timer=undefined;
  if(exitTimer)clearTimeout(exitTimer);exitTimer=undefined;
  if(startTimer)clearTimeout(startTimer);startTimer=undefined;
