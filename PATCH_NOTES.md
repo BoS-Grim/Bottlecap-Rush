@@ -1,5 +1,13 @@
 # Patch notes
 
+## 0.3.3
+- Fixed a freeze of up to two seconds when you picked up a bottle-cap tip.
+  Opening the picture file mid-game, with memory nearly full, could take that
+  long; a glass breaking opened it too. The game now keeps the file open from
+  the start, so loading a picture mid-game takes a few milliseconds.
+- A miss now ends the dance show at once, which frees memory before the miss
+  pictures load.
+
 ## 0.3.2
 - No pause when a level ends or after a miss: the next level only reloads
   pictures when the room changes.

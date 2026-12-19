@@ -88,7 +88,7 @@ a time, so it needs far less memory while it starts.
 
 Everything loaded on the Pip-Boy shares one pool of memory: about 4,000 free
 blocks at INV > APPS (fewer with many apps installed). Bottlecap Rush leaves
-about 600 of them free while it runs (measured when opened from INV > APPS with 29 apps installed). It keeps only the current room's
+about 400 to 550 of them free while it runs (measured when opened from INV > APPS with 29 apps installed). It keeps only the current room's
 pictures in memory and loads the rest when they're needed.
 
 Some apps keep running in the background after you exit them, and keep their
@@ -104,27 +104,31 @@ Sleep keeps everything in memory, so it does not help.
 
 ## Tested
 
-On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402), version 0.3.2:
+On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402):
 
-- Opened from INV > APPS three times in a row: about 600 blocks free on the
-  title and in play, no errors, and memory back to the same level after each
-  exit.
-- A test bot played from level 1 to level 6 on the device (about four and a
-  half minutes, both rooms and two bonus rounds) with no lives lost and no
-  errors, at 8 to 9 frames a second.
+- Version 0.3.3, opened from INV > APPS three times in a row: about 555
+  blocks free on the title screen, no errors, and memory back to the same
+  level after each exit. A minute of play from the apps list (customers
+  walking out, misses, game over) ran at about 9.5 frames a second with no
+  pause longer than a quarter of a second.
+- Picking up a tip, breaking a glass and a customer walking out were each
+  triggered on the device with a test build opened from the apps list: no
+  freeze (0.3.2 froze for up to two seconds on a tip), and no memory lost
+  over 16 rounds in both rooms.
+- In 0.3.2, a test bot played from level 1 to level 6 on the device (about
+  four and a half minutes, both rooms and two bonus rounds) with no lives
+  lost and no errors, at 8 to 9 frames a second.
 - Changing room (diner to machine room, or into and out of a bonus round)
   pauses for about 0.25 to 0.33 seconds while the new room's pictures load.
-- The quit prompt and the saved best score were checked on the
-  device.
-- `tools/test.cjs` (61 checks) and bots starting at levels 1, 3 and 5 pass in
+- `tools/test.cjs` (62 checks) and bots starting at levels 1, 3 and 5 pass in
   the Node simulator.
 
-The bot replaced a real player for the long run, so how the difficulty feels
-was judged by playing it by hand.
+When memory runs low, the game skips the extra pictures (the dancers, the
+victory and miss poses) rather than run out.
 
 ## Patch notes
 
-Current version: **0.3.2**. Every version's changes are in
+Current version: **0.3.3**. Every version's changes are in
 [PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Building from source
