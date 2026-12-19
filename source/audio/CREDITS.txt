@@ -1,0 +1,9 @@
+SODA RELAY   /   FOUR COUNTERS
+
+Original sound design and title music by Astra (ChatGPT, OpenAI) for Soda Relay.
+Suggested game credit — Sound and music by Astra.
+
+The eleven effects and the two-beat title cue were synthesized from oscillators,
+filtered noise, percussion envelopes and original note patterns. No recordings,
+sample packs, extracted game audio or third-party music were used.
+Production tools used were Python, NumPy, SciPy and FFmpeg.
