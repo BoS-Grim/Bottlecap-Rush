@@ -1,2 +1,148 @@
-# Bottlecap-Rush
-Bottlecap Rush: a four-counter soda serving game for the Pip-Boy 3000 Mk V
+# Bottlecap Rush
+
+A four-counter serving game for the Pip-Boy 3000 Mk V (The Wand Company).
+You're Kit, running the soda counters of a wasteland diner and a machine
+room. Pour sodas and slide them down the counters before the customers reach
+the end, catch the empty glasses they slide back, and run for the bottlecap
+tips they leave. Clear the room to move on, and every second level, find the
+one bottle that wasn't shaken.
+
+> **Mk V only.** It runs from INV > APPS on the Pip-Boy 3000 Mk V.
+
+![Bottlecap Rush on the Pip-Boy: the diner and the bottle bonus round](screenshot.png)
+
+## How to play
+
+Customers walk along four counters towards the taps. Pour a soda and it
+slides down your counter to the nearest thirsty customer, who slides back
+towards the door to drink it, then sends the empty glass back to you. Stand on
+that counter to catch it.
+
+You lose a try when:
+
+- a customer reaches the tap end of a counter (WALKOUT);
+- a soda slides off the far end with nobody to catch it (OVERPOUR);
+- an empty glass slides past you (GLASS LOST).
+
+You have 3 tries, with an extra one every 20,000 points (4 at most).
+
+**Tips.** A customer sometimes leaves a bottlecap on the counter. Run down the
+counter to grab it for 1,500 points. The dancers start a show beside the sign,
+and some customers stop to watch it: they won't take a soda until it ends.
+
+**Scoring.** 50 points a customer served (75 for the robot, who leaves after
+one drink), 150 for each empty caught, 1,500 for a tip and 3,000 for a won
+bonus round. Your best score is saved.
+
+**Levels.** The rooms take turns every two levels: the diner (serve left) at
+levels 1-2, the machine room (serve right) at 3-4, and so on. Level 1 opens two
+counters, level 2 three, and level 3 on all four. Each level brings more
+customers, who walk faster and arrive closer together.
+
+**Bonus round.** After every second level, a bartender shakes five of six
+bottles and shuffles them. Pick the one that wasn't shaken for 3,000 points.
+
+## Controls
+
+| Input                          | Action                                                   |
+| ------------------------------ | -------------------------------------------------------- |
+| Left wheel (turn)              | Move Kit up or down a counter                            |
+| Thumbwheel (flick to customers) | Pour and send a soda                                     |
+| Thumbwheel (flick the other way) | Run down the counter for a tip; flick again to come back |
+| Left wheel (press)             | Pause, then choose RESUME or EXIT (EXIT asks QUIT GAME?) |
+| Title: left wheel turn         | Choose the diner (level 1) or the machine room (level 3) |
+| Title: left wheel press        | Start                                                    |
+| Title: thumbwheel flick        | Sound on or off (saved)                                  |
+| Bonus: left wheel              | Turn to choose a bottle, press to open it                |
+| Power button                   | Sleep (the game closes itself)                           |
+
+## Install
+
+Copy everything in [`sdcard/`](sdcard) to the same places on the Pip-Boy's SD
+card, keeping the folders:
+
+| File in this repository              | Goes to on the SD card        |
+| ------------------------------------ | ----------------------------- |
+| `sdcard/USER/sodarelay.js`           | `USER/sodarelay.js`           |
+| `sdcard/USER/SODARELAY/GAME.JS`      | `USER/SODARELAY/GAME.JS`      |
+| `sdcard/USER/SODARELAY/ART.BIN`      | `USER/SODARELAY/ART.BIN`      |
+| `sdcard/USER/SODARELAY/BARS.BIN`     | `USER/SODARELAY/BARS.BIN`     |
+| `sdcard/USER/SODARELAY/SFX/*.WAV`    | `USER/SODARELAY/SFX/` (12 files) |
+| `sdcard/APPINFO/sodarelay.info`      | `APPINFO/sodarelay.info`      |
+
+You can copy the files with the card in a card reader, or over USB with the
+file manager on [pip-boy.com](https://www.pip-boy.com/3000-mk-v/file-manager).
+The game then appears as **Bottlecap Rush** under INV > APPS. (Its files keep
+the name it had during development, `sodarelay`.)
+
+The game writes two small files of its own: `USER/SODARELAY/HI.TXT` (your
+best score) and `USER/SODARELAY/SND.TXT` (sound on or off). Delete `HI.TXT` to
+reset the best. Copying a new version over an old one keeps both. Nothing else
+on the Pip-Boy is changed, and nothing is written to its internal flash.
+Without the `SFX` folder the game runs silently.
+
+`USER/sodarelay.js` is a small launcher that loads the game a few functions at
+a time, so it needs far less memory while it starts.
+
+## Memory and other apps
+
+Everything loaded on the Pip-Boy shares one pool of memory: about 4,000 free
+blocks at INV > APPS (fewer with many apps installed). Bottlecap Rush leaves
+about 600 of them free while it runs (measured when opened from INV > APPS with 29 apps installed). It keeps only the current room's
+pictures in memory and loads the rest when they're needed.
+
+Some apps keep running in the background after you exit them, and keep their
+memory until the Pip-Boy is switched fully off: for example the light effects
+of HAMCo LED (about 1,300 blocks) and the hum of CRT Theme Editor (about 800).
+With one of those loaded, Bottlecap Rush may not have room to start. Some
+other apps delete parts of the Pip-Boy's own menu when they start, so the menu
+can't redraw after you leave them.
+
+If Bottlecap Rush will not start, stops with an error, or the menus act up,
+switch the Pip-Boy fully off (the power-off animation plays) and on again.
+Sleep keeps everything in memory, so it does not help.
+
+## Tested
+
+On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402), version 0.3.2:
+
+- Opened from INV > APPS three times in a row: about 600 blocks free on the
+  title and in play, no errors, and memory back to the same level after each
+  exit.
+- A test bot played from level 1 to level 6 on the device (about four and a
+  half minutes, both rooms and two bonus rounds) with no lives lost and no
+  errors, at 8 to 9 frames a second.
+- Changing room (diner to machine room, or into and out of a bonus round)
+  pauses for about 0.25 to 0.33 seconds while the new room's pictures load.
+- The quit prompt and the saved best score were checked on the
+  device.
+- `tools/test.cjs` (61 checks) and bots starting at levels 1, 3 and 5 pass in
+  the Node simulator.
+
+The bot replaced a real player for the long run, so how the difficulty feels
+was judged by playing it by hand.
+
+## Patch notes
+
+Current version: **0.3.2**. Every version's changes are in
+[PATCH_NOTES.md](PATCH_NOTES.md).
+
+## Building from source
+
+`source/game.js` is the game, `source/launcher.js` the launcher, and
+`source/art` and `source/audio` hold the pictures and sounds. To rebuild the
+card files:
+
+```
+cd tools && npm install && cd ..
+node tools/build.cjs source out
+```
+
+`SRTEST=1` adds the test hooks; `node tools/test.cjs <out>` runs the checks in
+a Node simulator of the Pip-Boy.
+
+## Credits
+
+Game design, art, sound effects and title cue by Astra (ChatGPT, OpenAI). Pip-Boy
+3000 Mk V build written with Claude (Anthropic). By BoS-Grim, under
+[CC BY-NC 4.0](LICENSE.md). Not affiliated with Bethesda or The Wand Company.
