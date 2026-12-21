@@ -88,15 +88,24 @@ a time, so it needs far less memory while it starts.
 
 Everything loaded on the Pip-Boy shares one pool of memory: about 4,000 free
 blocks at INV > APPS (fewer with many apps installed). Bottlecap Rush leaves
-about 400 to 550 of them free while it runs (measured when opened from INV > APPS with 29 apps installed). It keeps only the current room's
-pictures in memory and loads the rest when they're needed.
+about 650 to 700 of them free while it runs (version 0.3.4, opened from
+INV > APPS with 30 apps installed). It keeps only the current room's pictures
+in memory, and of the six kinds of customer only four at a time: a different
+four in each room visit (two levels), so all six turn up over a game. The
+dancers, the miss poses and the celebration load when they're needed.
 
 Some apps keep running in the background after you exit them, and keep their
 memory until the Pip-Boy is switched fully off: for example the light effects
 of HAMCo LED (about 1,300 blocks) and the hum of CRT Theme Editor (about 800).
-With one of those loaded, Bottlecap Rush may not have room to start. Some
-other apps delete parts of the Pip-Boy's own menu when they start, so the menu
-can't redraw after you leave them.
+Bottlecap Rush takes CRT Theme Editor's hum out of memory itself while it runs
+and starts it again when it closes or the Pip-Boy goes to sleep (before 0.3.4
+it could run out of memory while starting with the hum loaded). With another
+such app loaded it may not have room to start. Some other apps delete parts of
+the Pip-Boy's own menu when they start, so the menu can't redraw after you
+leave them.
+
+If the game cannot finish loading, the apps list comes back by itself about
+three seconds later instead of leaving a black screen.
 
 If Bottlecap Rush will not start, stops with an error, or the menus act up,
 switch the Pip-Boy fully off (the power-off animation plays) and on again.
@@ -106,6 +115,15 @@ Sleep keeps everything in memory, so it does not help.
 
 On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402):
 
+- Version 0.3.4, with CRT Theme Editor's hum and its line over the bars loaded
+  beforehand: opened from INV > APPS four times, 675 to 699 blocks free on the
+  title screen and 657 to 690 in play, no errors, memory back to the same
+  level after each exit, and the hum playing again each time, also after
+  sleep and wake. With a test build (which itself uses about 230 blocks) the
+  dance show, a miss during a show and the level clear were triggered in both
+  rooms: every extra picture loaded, with 284 blocks free at the lowest. A
+  launch made to fail by filling memory first printed NOT LOADED and the apps
+  list came back.
 - Version 0.3.3, opened from INV > APPS three times in a row: about 555
   blocks free on the title screen, no errors, and memory back to the same
   level after each exit. A minute of play from the apps list (customers
@@ -120,7 +138,7 @@ On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402):
   lost and no errors, at 8 to 9 frames a second.
 - Changing room (diner to machine room, or into and out of a bonus round)
   pauses for about 0.25 to 0.33 seconds while the new room's pictures load.
-- `tools/test.cjs` (62 checks) and bots starting at levels 1, 3 and 5 pass in
+- `tools/test.cjs` (177 checks) and bots starting at levels 1, 3 and 5 pass in
   the Node simulator.
 
 When memory runs low, the game skips the extra pictures (the dancers, the
@@ -128,7 +146,7 @@ victory and miss poses) rather than run out.
 
 ## Patch notes
 
-Current version: **0.3.3**. Every version's changes are in
+Current version: **0.3.4**. Every version's changes are in
 [PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Building from source

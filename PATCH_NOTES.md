@@ -1,5 +1,21 @@
 # Patch notes
 
+## 0.3.4
+- More free memory while playing: about 650 to 700 blocks instead of 250 to
+  550, so the dancers, the miss poses and the celebration always have room to
+  load.
+  - Four of the six kinds of customer are in memory at a time instead of all
+    six. Each room visit (two levels) has a different four, so you still meet
+    all six over a game. The customer worth 75 points is always one of them.
+  - Pictures that are dropped no longer leave an empty slot behind.
+  - CRT Theme Editor's hum is taken out of memory while the game runs and
+    started again when it closes or the Pip-Boy sleeps. With the hum loaded,
+    0.3.3 could run out of memory while starting.
+- If the game cannot finish loading, the apps list comes back by itself about
+  three seconds later instead of leaving a black screen.
+- Files to copy: `USER/sodarelay.js`, `USER/SODARELAY/GAME.JS`,
+  `APPINFO/sodarelay.info`. The pictures and sounds are unchanged.
+
 ## 0.3.3
 - Fixed a freeze of up to two seconds when you picked up a bottle-cap tip.
   Opening the picture file mid-game, with memory nearly full, could take that
