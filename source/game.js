@@ -1,8 +1,8 @@
-// Soda Relay 0.2.0 for the Pip-Boy 3000 Mk V. Four-counter edition from Astra's packs (Four Counters + Update for Claude).
+// Bottlecap Rush (first called Soda Relay) for the Pip-Boy 3000 Mk V. Four-counter edition from Astra's packs (Four Counters + Update for Claude).
 // Loaded piecewise by USER/sodarelay.js. No nested function declarations; startup code after the last function.
 (function(){
 var DIR='USER/SODARELAY/';
-var LOWM=260,AF,W,LM=-1,AQ=[],turnAt=0,ACT=[0,1,2,3],FULL=0,CP,RA=[],DAN=[62,63,64,65,96,97],MI=0,MO=0,PS=0,PM=0,G,art,O,L,WL,WR,TWO={scale:2},PB=0,PV=0,snd=1,sndOK=0,aBusy=-1,aUntil=0,aPend=-1,entry=0,exitAsk=false,brokenEmpty=false,bars,barMirror=-1,timer,exitTimer,startTimer,closed=false,last=0,pressAt=-1,flickAt=-1,lockUntil=0;
+var LOWM=260,AF,W,LM=-1,VI=0,KA=[2,3,5,6],AQ=[],turnAt=0,ACT=[0,1,2,3],FULL=0,CP,RA=[],DAN=[62,63,64,65,96,97],MI=0,MO=0,PS=0,PM=0,G,art,O,L,WL,WR,TWO={scale:2},PB=0,PV=0,snd=1,sndOK=0,aBusy=-1,aUntil=0,aPend=-1,entry=0,exitAsk=false,brokenEmpty=false,bars,barMirror=-1,timer,exitTimer,startTimer,closed=false,last=0,pressAt=-1,flickAt=-1,lockUntil=0;
 var state='title',prev='play',menu=0,level=1,life=3,score=0,extra=20000,high=0,savedHigh=0,clock=0;
 var row=1,mirror=false,customers=[],glasses=[],tips=[],todo=[],delay=0,hold=0,show=0,serial=0;
 var job=null,sendTime=0,run=0,runner=0,returning=false,catchTime=0,skip=0,prior=0,runPrev=0;
@@ -54,8 +54,8 @@ function loadArt(){
 function loadSet(b,v){
  var i,k;
  AQ=[];
- if(!b&&!v&&!PB&&LM===mirror&&RA.length){PV=PS=0;dropArt(mirror?[54,55,56,57,90,91,92]:[76,77,78,79,93,94,95]);dropArt(DAN);if(state!=='miss'&&state!=='lost'){PM=0;dropArt([4,29])}return}
- LM=mirror;/*LT0*/
+ if(!b&&!v&&!PB&&LM===VI&&RA.length){PV=PS=0;dropArt(mirror?[54,55,56,57,90,91,92]:[76,77,78,79,93,94,95]);dropArt(DAN);if(state!=='miss'&&state!=='lost'){PM=0;dropArt([4,29])}return}
+ LM=VI;/*LT0*/
  PB=b;PV=v;PS=show>0?1:0;PM=state==='miss'||state==='lost'||PB?1:0;
  W=new Uint8Array(L.length);if(!b){k=mirror?PRM:PRD;for(i=0;i<k.length;i++)W[k[i]]=1}
  W[K.cap]=W[K.mini]=1;
@@ -63,8 +63,8 @@ function loadSet(b,v){
  else if(mirror){W[K.gear]=W[K.gauge]=1}else{W[K.rail]=W[K.pendant]=W[K.sign]=1}
  W.fill(1,0,5);W.fill(1,25,30);if(!PM)W[4]=W[29]=0;
  if(PB){W.fill(1,50,54);W.fill(1,58,62)}
- else{if(mirror){W.fill(1,30,50);W.fill(1,80,90);if(PV){W.fill(1,54,58);W.fill(1,90,93)}}else{W.fill(1,5,25);W.fill(1,66,76);if(PV){W.fill(1,76,80);W.fill(1,93,96)}}if(PS){W.fill(1,62,66);W.fill(1,96,98)}}
- for(i=L.length-1;i--;)if(!W[i])art[i]=undefined;/*LT1*/
+ else{for(i=0;i<KA.length;i++){k=KA[i];k=k<5?k*5+(mirror?25:0):66+5*(k-5)+(mirror?14:0);W.fill(1,k,k+5)}if(PV){if(mirror){W.fill(1,54,58);W.fill(1,90,93)}else{W.fill(1,76,80);W.fill(1,93,96)}}if(PS){W.fill(1,62,66);W.fill(1,96,98)}}
+ for(i=L.length-1;i--;)if(!W[i])delete art[i];/*LT1*/
  process.memory();/*LT2*/
  try{
   for(i=0;i<L.length-1;i++)if(W[i]&&!art[i]){AF.seek(L[i]);art[i]=AF.read(L[i+1]-L[i])}
@@ -75,7 +75,8 @@ function readArt(l){
  var i,k;
  try{for(i=0;i<l.length;i++){k=l[i];if(!art[k]&&process.memory().free>LOWM){AF.seek(L[k]);art[k]=AF.read(L[k+1]-L[k])}}}catch(e){}
 }
-function dropArt(l){for(var i=0;i<l.length;i++)art[l[i]]=undefined}
+// (deleted, not set to undefined: an entry that is only undefined still takes a block)
+function dropArt(l){for(var i=0;i<l.length;i++)delete art[l[i]]}
 function ra(l){var i,k;for(i=0;i<l.length;i+=3){k=l[i];if(art[k]){RA.push(art[k]);RA.push(l[i+1]+O[k*2]);RA.push(l[i+2]+O[k*2+1])}}}
 function loadBars(){
  var m=mirror?1:0,f,h,i,s,l;
@@ -276,15 +277,23 @@ function clearTraffic(){
  entry=0;exitAsk=false;delay=1.7;row=1;run=0;runPrev=0;runner=0;skip=0;returning=false;bonus=null;serial=0;
 }
 function acts(){return level===1?[1,2]:level===2?[0,1,2]:[0,1,2,3]}
+// Four of the six customer kinds are in memory for a room visit (two levels); kind 2 is always one of them.
+// The pair left out changes with each visit, so all six turn up over a game.
+function kinds(){
+ var i,a=VI%5*2,b='1435614356'.charCodeAt(a+1)-48;
+ a='1435614356'.charCodeAt(a)-48;KA=[];
+ for(i=1;i<7;i++)if(i!==a&&i!==b)KA.push(i);
+}
+function kd(k){return KA.indexOf(k)<0?KA[k%4]:k}
 function fresh(title){
  var i,r,n;
- clearTraffic();mirror=(Math.floor((level-1)/2)%2===1);loadSet(0,0);loadBars();
+ clearTraffic();VI=Math.floor((level-1)/2);mirror=VI%2===1;kinds();loadSet(0,0);loadBars();
  ACT=acts();
- if(!title)spawn(1,mirror?6:3,starts[1]+36);
+ if(!title)spawn(1,kd(mirror?6:3),starts[1]+36);
  else{
- for(r=0;r<4;r++)if(ACT.indexOf(r)>=0)spawn(r,(mirror?[2,6,5,4]:[5,3,6,1])[r],starts[r]+[23,36,26,46][r]);
- if(level>=3)spawn(3,1,starts[3]+6);
- if(level>=3){customers[0].x+=29;spawn(0,3,starts[0]+9);customers[2].x+=29;spawn(2,4,starts[2]+10)}
+ for(r=0;r<4;r++)if(ACT.indexOf(r)>=0)spawn(r,kd((mirror?[2,6,5,4]:[5,3,6,1])[r]),starts[r]+[23,36,26,46][r]);
+ if(level>=3)spawn(3,kd(1),starts[3]+6);
+ if(level>=3){customers[0].x+=29;spawn(0,kd(3),starts[0]+9);customers[2].x+=29;spawn(2,kd(4),starts[2]+10)}
  }
  if(title){
   state='title';life=3;score=0;
@@ -292,7 +301,7 @@ function fresh(title){
   return;
  }
  n=(4+level*2>18?18:4+level*2)-customers.length;
- for(i=0;i<n;i++)todo.push({r:ACT[(i*3+level)%ACT.length],kind:1+random(6)});
+ for(i=0;i<n;i++)todo.push({r:ACT[(i*3+level)%ACT.length],kind:KA[random(4)]});
  sortRows();
  state='ready';hold=1.3;lockUntil=getTime()+.35;
 }
@@ -501,6 +510,8 @@ function stop(keep){
  saveHigh();
  G=undefined;art=undefined;bars=undefined;O=undefined;L=undefined;customers=[];glasses=[];tips=[];todo=[];bonus=null;
  if(!keep)g.clear();
+ // The launcher may have taken CRT Theme Editor's routines out; HB is its command to put them back.
+ if(global.HB){setTimeout(global.HB,300);delete global.HB}
  delete global.SRD;delete global.SRS;
 }
 function leaveLater(){
