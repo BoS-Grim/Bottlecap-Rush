@@ -115,6 +115,9 @@ Sleep keeps everything in memory, so it does not help.
 
 On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402):
 
+- Version 0.3.5, opened from INV > APPS once: with the title screen up, the
+  firmware's own power-connected routine drew no bottom bar over it, and the
+  bar and the hum were back after closing. A real charger was not tried.
 - Version 0.3.4, with CRT Theme Editor's hum and its line over the bars loaded
   beforehand: opened from INV > APPS four times, 675 to 699 blocks free on the
   title screen and 657 to 690 in play, no errors, memory back to the same
@@ -138,7 +141,7 @@ On one Pip-Boy 3000 Mk V (firmware 2.04, Espruino 2v29.402):
   lost and no errors, at 8 to 9 frames a second.
 - Changing room (diner to machine room, or into and out of a bonus round)
   pauses for about 0.25 to 0.33 seconds while the new room's pictures load.
-- `tools/test.cjs` (177 checks) and bots starting at levels 1, 3 and 5 pass in
+- `tools/test.cjs` (179 checks) and bots starting at levels 1, 3 and 5 pass in
   the Node simulator.
 
 When memory runs low, the game skips the extra pictures (the dancers, the
@@ -146,7 +149,7 @@ victory and miss poses) rather than run out.
 
 ## Patch notes
 
-Current version: **0.3.4**. Every version's changes are in
+Current version: **0.3.5**. Every version's changes are in
 [PATCH_NOTES.md](PATCH_NOTES.md).
 
 ## Building from source

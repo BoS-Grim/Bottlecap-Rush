@@ -1,5 +1,9 @@
 # Patch notes
 
+## 0.3.5
+- Connecting power in a game no longer draws the Pip-Boy's bottom bar over it.
+- Files to copy: `USER/SODARELAY/GAME.JS`, `APPINFO/sodarelay.info`.
+
 ## 0.3.4
 - More free memory while playing: about 650 to 700 blocks instead of 250 to
   550, so the dancers, the miss poses and the celebration always have room to
