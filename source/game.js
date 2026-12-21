@@ -506,6 +506,8 @@ function stop(keep){
  if(timer)clearInterval(timer);timer=undefined;
  if(exitTimer)clearTimeout(exitTimer);exitTimer=undefined;
  if(startTimer)clearTimeout(startTimer);startTimer=undefined;
+ // (hideFooter: the firmware draws its bottom bar when power is connected, unless this is set)
+ delete Pip.hideFooter;
  Pip.removeListener('knob1',choose);Pip.removeListener('knob2',action);
  saveHigh();
  G=undefined;art=undefined;bars=undefined;O=undefined;L=undefined;customers=[];glasses=[];tips=[];todo=[];bonus=null;
@@ -551,6 +553,6 @@ if(Pip.removeSubmenu)Pip.removeSubmenu();
 delete Pip.removeSubmenu;
 if(Pip.remove)Pip.remove();
 delete Pip.remove;
-Pip.remove=stop;
+Pip.remove=stop;Pip.hideFooter=true;
 startTimer=setTimeout(start,10);
 })();
