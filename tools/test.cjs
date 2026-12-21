@@ -98,6 +98,34 @@ function bot(seedLevel,secs,slow){
  const errs=q.log.filter(l=>l[0]==='print'&&/SODA/.test(l[1]));if(errs.length)throw new Error('game error: '+errs[0][1]);
  return {level:d.level,score:d.score,life:d.life,levels:[...levels],p50:maxCost[maxCost.length>>1]|0,p90:maxCost[(maxCost.length*0.9)|0]|0,max:maxCost[maxCost.length-1]|0,png:q.png};
 }
+// Customer kinds: four of the six in memory for a room visit, kind 2 always, all six over five visits.
+{
+ const q=boot(),seen=new Set(),CUST=[];for(let i=5;i<25;i++)CUST.push(i);for(let i=30;i<50;i++)CUST.push(i);for(let i=66;i<76;i++)CUST.push(i);for(let i=80;i<90;i++)CUST.push(i);
+ const idx=(k,mir)=>k<5?k*5+(mir?25:0):66+5*(k-5)+(mir?14:0);
+ const look=(l,why)=>{const d=D(q),ka=d.ka;
+  eq(ka.length,4,why+' L'+l+': four kinds');ok(ka.includes(2),why+' L'+l+': kind 2 is in');eq(d.vi,Math.floor((l-1)/2));
+  ok(d.customers.concat(d.todo).every(c=>ka.includes(c.kind)),why+' L'+l+': every customer is one of the four');
+  const want=new Set();ka.forEach(k=>{for(let p=0;p<5;p++)want.add(idx(k,d.mirror)+p)});
+  ok(CUST.every(i=>!!d.art[i]===want.has(i)),why+' L'+l+': exactly those 20 pictures are in memory');
+  return ka};
+ for(let l=1;l<=12;l++){S(q).begin(l);tick(q,3);const ka=look(l,'up');if(l<=10)ka.forEach(k=>seen.add(k));if(l%2===0){S(q).begin(l-1);tick(q,2);eq(JSON.stringify(look(l-1,'same visit')),JSON.stringify(ka))}}
+ eq(seen.size,6,'all six kinds turn up over five visits');
+ S(q).begin(5);tick(q,3);S(q).begin(1);tick(q,3);look(1,'restart in the same room after level 5');
+ S(q).begin(12);tick(q,3);S(q).begin(2);tick(q,3);look(2,'back from a far level');
+ // the bot's own check of drawing: nothing printed
+ ok(!q.log.some(l=>l[0]==='print'),'no errors printed');
+}
+// Title scenes use only kinds that are loaded.
+{
+ const q=boot();let d=D(q);ok(d.customers.every(c=>d.ka.includes(c.kind)&&d.art[c.kind<5?c.kind*5:66+5*(c.kind-5)]),'diner title: kinds loaded');
+ tick(q,8);turn(q,1);tick(q,2);d=D(q);ok(d.mirror&&d.customers.length>0&&d.customers.every(c=>d.ka.includes(c.kind)&&d.art[c.kind<5?c.kind*5+25:80+5*(c.kind-5)]),'machine room title: kinds loaded');
+}
+// Close-down runs the launcher's put-back command once.
+{
+ const q=boot();q.ctx.HB='global.HBRAN=(global.HBRAN||0)+1';q.ctx.Pip.remove();
+ ok(q.ctx.HB===undefined,'HB is cleared at close');const t=q.timers.filter(t=>typeof t.f==='string');eq(t.length,1,'one string timer');eq(t[0].f,'global.HBRAN=(global.HBRAN||0)+1');eq(Math.round(t[0].at-q.now),300);
+ const r=boot();r.ctx.Pip.remove();eq(r.timers.length,0,'no HB: no timer left');
+}
 const b1=bot(1,240);console.log('bot from L1',JSON.stringify(b1));ok(b1.levels.length>=2,'bot reached level 2');
 const b3=bot(3,120);console.log('bot from L3',JSON.stringify(b3));
 const b5=bot(5,90);console.log('bot from L5',JSON.stringify(b5));
