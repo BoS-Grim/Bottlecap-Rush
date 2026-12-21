@@ -120,6 +120,8 @@ function bot(seedLevel,secs,slow){
  const q=boot();let d=D(q);ok(d.customers.every(c=>d.ka.includes(c.kind)&&d.art[c.kind<5?c.kind*5:66+5*(c.kind-5)]),'diner title: kinds loaded');
  tick(q,8);turn(q,1);tick(q,2);d=D(q);ok(d.mirror&&d.customers.length>0&&d.customers.every(c=>d.ka.includes(c.kind)&&d.art[c.kind<5?c.kind*5+25:80+5*(c.kind-5)]),'machine room title: kinds loaded');
 }
+// Power connected in a game: the firmware's bottom bar stays hidden until the game closes.
+{const q=boot();eq(q.ctx.Pip.hideFooter,true,'bottom bar hidden in the game');q.ctx.Pip.remove();ok(!('hideFooter' in q.ctx.Pip),'and given back at close')}
 // Close-down runs the launcher's put-back command once.
 {
  const q=boot();q.ctx.HB='global.HBRAN=(global.HBRAN||0)+1';q.ctx.Pip.remove();
